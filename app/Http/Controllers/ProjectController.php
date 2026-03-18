@@ -8,11 +8,13 @@ use Illuminate\Support\Facades\Storage;
 
 class ProjectController extends Controller
 {
+    // 1. LISTAR PROYECTOS
     public function index()
     {
-        return Project::with(['semester', 'shift', 'students', 'teachers'])->get();
+        return response()->json(Project::with(['semester', 'shift', 'students', 'teachers'])->get());
     }
 
+    // 2. GUARDAR PROYECTO
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -24,23 +26,24 @@ class ProjectController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('projects', 'public');
-            $data['image'] = $path;
+            $data['image'] = $request->file('image')->store('projects', 'public');
         }
 
         $project = Project::create($data);
 
-        // Procesar IDs si vienen como JSON string (común en FormData)
+        // Sincronizar relaciones
         $this->syncRelations($project, $request);
 
-        return response()->json($project->load(['semester', 'shift']), 201);
+        return response()->json($project->load(['semester', 'shift', 'students', 'teachers']), 201);
     }
 
+    // 3. MOSTRAR UN PROYECTO
     public function show(Project $project)
     {
-        return $project->load(['semester', 'shift', 'students', 'teachers']);
+        return response()->json($project->load(['semester', 'shift', 'students', 'teachers']));
     }
 
+    // 4. ACTUALIZAR PROYECTO
     public function update(Request $request, Project $project)
     {
         $data = $request->validate([
@@ -52,41 +55,53 @@ class ProjectController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            // 1. Borrar imagen vieja si existe
+            // Borrar imagen vieja si existe
             if ($project->image) {
                 Storage::disk('public')->delete($project->image);
             }
-            // 2. Guardar la nueva
-            $path = $request->file('image')->store('projects', 'public');
-            $data['image'] = $path;
+            $data['image'] = $request->file('image')->store('projects', 'public');
         }
 
         $project->update($data);
         $this->syncRelations($project, $request);
 
-        return response()->json($project->load(['semester', 'shift']));
+        return response()->json($project->load(['semester', 'shift', 'students', 'teachers']));
     }
 
+    // 5. ELIMINAR PROYECTO
     public function destroy(Project $project)
     {
         if ($project->image) {
             Storage::disk('public')->delete($project->image);
         }
+        
         $project->delete();
-        return response()->json(null, 204);
+        return response()->json(['message' => 'Proyecto eliminado'], 204);
     }
 
-    // Helper para evitar repetir código de sincronización
+    // HELPER: Sincronización de relaciones Many-to-Many
     private function syncRelations($project, $request)
     {
+        // Para Estudiantes
         if ($request->has('student_ids')) {
-            // Si viene de FormData, a veces llega como string, lo convertimos a array
-            $students = is_string($request->student_ids) ? json_decode($request->student_ids) : $request->student_ids;
-            $project->students()->sync($students);
+            $students = is_string($request->student_ids) 
+                ? json_decode($request->student_ids, true) 
+                : $request->student_ids;
+            
+            if (is_array($students)) {
+                $project->students()->sync($students);
+            }
         }
+
+        // Para Profesores
         if ($request->has('teacher_ids')) {
-            $teachers = is_string($request->teacher_ids) ? json_decode($request->teacher_ids) : $request->teacher_ids;
-            $project->teachers()->sync($teachers);
+            $teachers = is_string($request->teacher_ids) 
+                ? json_decode($request->teacher_ids, true) 
+                : $request->teacher_ids;
+
+            if (is_array($teachers)) {
+                $project->teachers()->sync($teachers);
+            }
         }
     }
 }

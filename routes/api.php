@@ -4,17 +4,28 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\TeacherController;
+use App\Http\Controllers\AuthController;
+use App\Models\Semester;
+use App\Models\Shift;
 
-// Rutas API para Angular
-Route::apiResource('projects', ProjectController::class);
-Route::apiResource('students', StudentController::class);
-Route::apiResource('teachers', TeacherController::class);
-
-//
-Route::get('semesters', function() {
-    return App\Models\Semester::all();
+// --- RUTAS PÚBLICAS (Visitantes) ---
+Route::post('/login', [AuthController::class, 'login']);        // Para que el admin entre
+Route::get('/login', function() {
+    return response()->json(['message' => 'Método no permitido. Use POST desde Angular.'], 405);
 });
+Route::get('/projects', [ProjectController::class, 'index']);   // Ver proyectos
+Route::get('/semesters', fn() => Semester::all());              // Ver semestres para filtros
+Route::get('/shifts', fn() => Shift::all());                    // Ver turnos
 
-Route::get('shifts', function() {
-    return App\Models\Shift::all();
+// --- RUTAS PROTEGIDAS (Solo Admin con Token) ---
+Route::middleware('auth:sanctum')->group(function () {
+
+    // CRUD Proyectos (Solo lo que cambia datos)
+    Route::post('/projects', [ProjectController::class, 'store']);
+    Route::put('/projects/{project}', [ProjectController::class, 'update']);
+    Route::delete('/projects/{project}', [ProjectController::class, 'destroy']);
+
+    // Gestión de Alumnos y Profes (Solo el Admin puede crearlos)
+    Route::apiResource('students', StudentController::class);
+    Route::apiResource('teachers', TeacherController::class);
 });
