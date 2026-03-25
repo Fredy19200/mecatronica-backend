@@ -46,6 +46,7 @@ class ProjectController extends Controller
     // 4. ACTUALIZAR PROYECTO
     public function update(Request $request, Project $project)
     {
+        // Validamos. Usamos 'sometimes' para que solo valide lo que viene.
         $data = $request->validate([
             'title'       => 'sometimes|required|string|max:255',
             'description' => 'nullable|string',
@@ -62,10 +63,16 @@ class ProjectController extends Controller
             $data['image'] = $request->file('image')->store('projects', 'public');
         }
 
+        // Actualizamos los campos de texto e imagen
         $project->update($data);
+        
+        // Sincronizamos las relaciones Many-to-Many
         $this->syncRelations($project, $request);
 
-        return response()->json($project->load(['semester', 'shift', 'students', 'teachers']));
+        return response()->json([
+            'message' => 'Proyecto actualizado',
+            'project' => $project->load(['semester', 'shift', 'students', 'teachers'])
+        ]);
     }
 
     // 5. ELIMINAR PROYECTO
@@ -76,7 +83,8 @@ class ProjectController extends Controller
         }
         
         $project->delete();
-        return response()->json(['message' => 'Proyecto eliminado'], 204);
+        
+        return response()->json(['message' => 'Proyecto eliminado'], 200);
     }
 
     // HELPER: Sincronización de relaciones Many-to-Many
@@ -88,6 +96,7 @@ class ProjectController extends Controller
                 ? json_decode($request->student_ids, true) 
                 : $request->student_ids;
             
+            // Si después del decode o si ya era array, sincronizamos
             if (is_array($students)) {
                 $project->students()->sync($students);
             }

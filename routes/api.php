@@ -20,10 +20,12 @@ Route::get('/shifts', fn() => App\Models\Shift::orderBy('id', 'asc')->get());   
 // --- RUTAS PROTEGIDAS (Solo Admin con Token) ---
 Route::middleware('auth:sanctum')->group(function () {
 
-    // CRUD Proyectos (Solo lo que cambia datos)
     Route::post('/projects', [ProjectController::class, 'store']);
-    Route::put('/projects/{project}', [ProjectController::class, 'update']);
+    
+    Route::match(['post', 'put'], '/projects/{project}', [ProjectController::class, 'update']);
+    
     Route::delete('/projects/{project}', [ProjectController::class, 'destroy']);
+
 
     // Gestión de Alumnos y Profes (Solo el Admin puede crearlos)
     Route::apiResource('students', StudentController::class);
