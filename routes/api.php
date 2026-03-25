@@ -14,8 +14,8 @@ Route::get('/login', function() {
     return response()->json(['message' => 'Método no permitido. Use POST desde Angular.'], 405);
 });
 Route::get('/projects', [ProjectController::class, 'index']);   // Ver proyectos
-Route::get('/semesters', fn() => Semester::all());              // Ver semestres para filtros
-Route::get('/shifts', fn() => Shift::all());                    // Ver turnos
+Route::get('/semesters', fn() => App\Models\Semester::orderBy('id', 'asc')->get());             // Ver semestres para filtros
+Route::get('/shifts', fn() => App\Models\Shift::orderBy('id', 'asc')->get());                    // Ver turnos
 
 // --- RUTAS PROTEGIDAS (Solo Admin con Token) ---
 Route::middleware('auth:sanctum')->group(function () {

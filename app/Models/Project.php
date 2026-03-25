@@ -30,7 +30,7 @@ class Project extends Model
 
     public function students()
     {
-        return $this->belongsToMany(Student::class);
+        return $this->belongsToMany(\App\Models\Student::class);
     }
 
     public function teachers()

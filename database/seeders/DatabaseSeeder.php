@@ -18,6 +18,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             SemesterSeeder::class,
             ShiftSeeder::class,
+            TeacherSeeder::class,
+            StudentSeeder::class,
         ]);
 
         // 2. Crear o actualizar el usuario administrador
