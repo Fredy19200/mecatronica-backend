@@ -13,8 +13,8 @@ return new class extends Migration
 {
     Schema::create('teachers', function (Blueprint $table) {
         $table->id();
-        $table->string('name');  // <--- ESTA ES LA QUE FALTA
-        $table->string('email')->unique();
+        $table->string('name');  
+        $table->string('email')->nullable();
         $table->timestamps();
     });
 }

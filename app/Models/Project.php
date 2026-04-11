@@ -12,6 +12,7 @@ class Project extends Model
     protected $fillable = [
         'title',
         'description',
+        'category',
         'semester_id',
         'shift_id',
         'image',
