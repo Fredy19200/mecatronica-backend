@@ -22,7 +22,7 @@ class ProjectController extends Controller
         $data = $request->validate([
             'title'       => 'required|string|max:255',
             'description' => 'nullable|string',
-            'category'    => 'nullable|string|max:100', // <-- AGREGADO
+            'category'    => 'nullable|string|max:100',
             'semester_id' => 'required|exists:semesters,id',
             'shift_id'    => 'required|exists:shifts,id',
             'image'       => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240', 
